@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Football Tournament Manager</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:Arial, sans-serif;
+    }
+
+    body{
+        background:#0f172a;
+        color:white;
+        padding:20px;
+    }
+
+    header{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:30px;
+    }
+
+    h1{
+        font-size:32px;
+    }
+
+    .admin-btn{
+        background:#22c55e;
+        border:none;
+        padding:12px 20px;
+        border-radius:10px;
+        color:white;
+        font-weight:bold;
+        cursor:pointer;
+        transition:0.3s;
+    }
+
+    .admin-btn:hover{
+        background:#16a34a;
+    }
+
+    .container{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:20px;
+    }
+
+    .card{
+        background:#1e293b;
+        padding:20px;
+        border-radius:16px;
+        box-shadow:0 0 10px rgba(0,0,0,0.3);
+    }
+
+    h2{
+        margin-bottom:15px;
+    }
+
+    table{
+        width:100%;
+        border-collapse:collapse;
+    }
+
+    th, td{
+        padding:12px;
+        text-align:center;
+        border-bottom:1px solid #334155;
+    }
+
+    th{
+        background:#334155;
+    }
+
+    input, button, select{
+        padding:10px;
+        margin:5px 0;
+        border:none;
+        border-radius:8px;
+    }
+
+    input, select{
+        width:100%;
+    }
+
+    .save-btn{
+        background:#3b82f6;
+        color:white;
+        cursor:pointer;
+        width:100%;
+        font-weight:bold;
+    }
+
+    .save-btn:hover{
+        background:#2563eb;
+    }
+
+    .fixture{
+        background:#334155;
+        padding:12px;
+        border-radius:10px;
+        margin-bottom:10px;
+    }
+
+    .hidden{
+        display:none;
+    }
+
+    @media(max-width:900px){
+        .container{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚽ Football Tournament Manager</h1>
+    <button class="admin-btn" onclick="openAdmin()">Admin Panel</button>
+</header>
+
+<div class="container">
+
+    <!-- LEAGUE TABLE -->
+    <div class="card">
+        <h2>League Table</h2>
+
+        <table id="leagueTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Team</th>
+                    <th>MP</th>
+                    <th>Pts</th>
+                </tr>
+            </thead>
+
+            <tbody id="tableBody">
+
+            </tbody>
+        </table>
+    </div>
+
+    <!-- FIXTURES -->
+    <div class="card">
+        <h2>Fixtures & Results</h2>
+
+        <div id="fixturesContainer"></div>
+    </div>
+
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="card hidden" style="margin-top:30px;">
+    <h2>Admin Panel</h2>
+
+    <h3>Add Team</h3>
+
+    <input type="text" id="teamName" placeholder="Team Name">
+    <button class="save-btn" onclick="addTeam()">Add Team</button>
+
+    <hr style="margin:20px 0; border:1px solid #334155;">
+
+    <h3>Edit Team</h3>
+
+    <select id="teamSelect"></select>
+
+    <input type="number" id="matchesPlayed" placeholder="Matches Played">
+
+    <input type="number" id="points" placeholder="Points">
+
+    <button class="save-btn" onclick="updateTeam()">Save Team Data</button>
+
+    <hr style="margin:20px 0; border:1px solid #334155;">
+
+    <h3>Add Fixture</h3>
+
+    <input type="text" id="homeTeam" placeholder="Home Team">
+
+    <input type="text" id="awayTeam" placeholder="Away Team">
+
+    <input type="text" id="score" placeholder="Score (e.g. 2-1)">
+
+    <button class="save-btn" onclick="addFixture()">Add Fixture</button>
+</div>
+
+<script>
+
+let teams = [
+    {name:"Arsenal", mp:0, pts:0},
+    {name:"Chelsea", mp:0, pts:0},
+    {name:"Liverpool", mp:0, pts:0}
+];
+
+let fixtures = [];
+
+function renderTable(){
+
+    teams.sort((a,b)=>b.pts - a.pts);
+
+    const tableBody = document.getElementById("tableBody");
+
+    tableBody.innerHTML = "";
+
+    teams.forEach((team,index)=>{
+
+        tableBody.innerHTML += `
+            <tr>
+                <td>${index+1}</td>
+                <td>${team.name}</td>
+                <td>${team.mp}</td>
+                <td>${team.pts}</td>
+            </tr>
+        `;
+    });
+
+    updateTeamDropdown();
+}
+
+function updateTeamDropdown(){
+
+    const select = document.getElementById("teamSelect");
+
+    select.innerHTML = "";
+
+    teams.forEach((team,index)=>{
+
+        select.innerHTML += `
+            <option value="${index}">
+                ${team.name}
+            </option>
+        `;
+    });
+}
+
+function addTeam(){
+
+    const teamName = document.getElementById("teamName").value;
+
+    if(teamName.trim() === ""){
+        alert("Enter a team name");
+        return;
+    }
+
+    teams.push({
+        name:teamName,
+        mp:0,
+        pts:0
+    });
+
+    document.getElementById("teamName").value = "";
+
+    renderTable();
+}
+
+function updateTeam(){
+
+    const index = document.getElementById("teamSelect").value;
+
+    const mp = document.getElementById("matchesPlayed").value;
+
+    const pts = document.getElementById("points").value;
+
+    teams[index].mp = parseInt(mp) || 0;
+    teams[index].pts = parseInt(pts) || 0;
+
+    renderTable();
+
+    alert("Team updated successfully");
+}
+
+function addFixture(){
+
+    const home = document.getElementById("homeTeam").value;
+    const away = document.getElementById("awayTeam").value;
+    const score = document.getElementById("score").value;
+
+    if(home === "" || away === "" || score === ""){
+        alert("Fill all fixture fields");
+        return;
+    }
+
+    fixtures.push({
+        home,
+        away,
+        score
+    });
+
+    renderFixtures();
+
+    document.getElementById("homeTeam").value = "";
+    document.getElementById("awayTeam").value = "";
+    document.getElementById("score").value = "";
+}
+
+function renderFixtures(){
+
+    const container = document.getElementById("fixturesContainer");
+
+    container.innerHTML = "";
+
+    fixtures.forEach((fixture)=>{
+
+        container.innerHTML += `
+            <div class="fixture">
+                <strong>${fixture.home}</strong>
+                vs
+                <strong>${fixture.away}</strong>
+
+                <br><br>
+
+                Score: ${fixture.score}
+            </div>
+        `;
+    });
+}
+
+function openAdmin(){
+
+    const password = prompt("Enter admin password:");
+
+    if(password === "Paul123"){
+
+        const panel = document.getElementById("adminPanel");
+
+        panel.classList.toggle("hidden");
+
+    }else{
+        alert("Incorrect password");
+    }
+}
+
+renderTable();
+renderFixtures();
+
+</script>
+
+</body>
+</html>
